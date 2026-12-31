@@ -39,7 +39,6 @@ RUN printf '%s\n' \
     && apt-get -o Acquire::Check-Valid-Until=false install -y --no-install-recommends \
         binutils=2.35.2-2 \
         build-essential=12.9 \
-        coreutils=8.32-4+b1 \
         cpp=4:10.2.1-1 \
         diffutils=1:3.7-5 \
         findutils=4.8.0-1 \

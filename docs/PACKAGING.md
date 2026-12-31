@@ -149,8 +149,9 @@ See `docs/VOICE_PACKS.md`.
 (amd64 `sha256:70509c95…`, arm64 `sha256:29e60bc6…` supplied by workflow)
 and exact package versions (g++/gcc 10.2.1, binutils 2.35.2, glibc 2.31-13,
 libstdc++/libgcc 10.2.1-6, make 4.3, patch 2.7.6, python3 3.9.2, plus pinned
-coreutils/diffutils/findutils/grep/gzip/sed/tar) so native binaries and data
-archives are reproducible.
+diffutils/findutils/grep/gzip/sed/tar; coreutils comes from the digest-pinned
+base image because its amd64/arm64 versions differ by binNMU) so native
+binaries and data archives are reproducible.
 
 ## 6. Main-repo integration contract (summary)
 
