@@ -1,0 +1,6 @@
+{
+    global:
+        espeak_tts_*;
+    local:
+        *;
+};

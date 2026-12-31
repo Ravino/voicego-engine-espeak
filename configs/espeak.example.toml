@@ -1,0 +1,106 @@
+# Example plugin/CLI configuration for the classic eSpeak engine (espeak_tts).
+# Field names match the voicego plugin config schema; the thin Go plugin parses
+# this TOML and maps it onto espeak_tts_config.
+# voicego-engine-espeak plugin config (SPEC_V2 §4.6, §5.2) — CLASSIC espeak.
+#
+# Positioning: optional out-of-core plugin for legacy compatibility. It is
+# NOT part of the bundled core release (espeak-ng is the default core engine).
+# Release builds publish a signed W6 plugin bundle for this engine; install it
+# per user with `voicego plugin install --file espeak-<ver>-linux-<arch>.tar.gz`
+# (or `voicego plugin install espeak` from the catalog). Source builds can also
+# use cmd/voicego-engine-espeak/build_bundle.py + install-linux.sh or
+# scripts/build_espeak_plugin_bundle.py. Enable it only when you need the
+# classic libespeak.so.1 voice catalogue or behaviours that DIFFER from
+# espeak-ng (different voice names, different punctuation semantics — see the
+# per-key notes). Empirical first-chunk: ~30 ms intrinsic steady-state (slower
+# than espeak-ng because the classic library lacks the ng fast-path); measured
+# 4.9 on the owner's Debian 13 / i7-1355U.
+#
+# This file is the PLUGIN's own config — voicegod NEVER parses it. The host hands
+# its path to the plugin via the VOICEGO_PLUGIN_CONFIG env var at spawn; the
+# plugin reads + parses it before completing the go-plugin handshake.
+# `voicego plugin install` seeds this template as
+# $XDG_CONFIG_HOME/voicego/engines/espeak.toml (never overwriting an existing
+# file) and writes a managed drop-in at
+# $XDG_CONFIG_HOME/voicego/engines.d/espeak.toml with one enabled
+# [[engines.engine]] stanza for name = "espeak". A root-config
+# [[engines.engine]] entry for "espeak" overrides that drop-in. The legacy
+# per-user installer writes the resolved config path and appends an enabled root
+# stanza instead.
+#
+# Every key is optional with a documented default; an empty/absent file yields a
+# working engine on classic espeak's built-in data location.
+#
+# This is CLASSIC libespeak (libespeak.so.1), NOT espeak-ng. The voice NAMES and
+# the data path DIFFER from the espeak-ng plugin.
+
+# classic espeak data directory, passed to espeak_Initialize's path argument.
+# IMPORTANT (classic-vs-ng subtlety, verified on Debian 13): espeak_Initialize
+# APPENDS "espeak-data" to this path, so a non-empty value must be the PARENT
+# directory that CONTAINS espeak-data — NOT the espeak-data dir itself. On
+# Debian x86_64 the data lives at /usr/lib/x86_64-linux-gnu/espeak-data, so the
+# parent is /usr/lib/x86_64-linux-gnu. (espeak-ng's InitializePath, by contrast,
+# takes the espeak-ng-data dir directly.) Empty (the default) lets libespeak
+# use its compiled-in default location, which is portable across multiarch
+# layouts and works on Debian 13. The distributed template leaves this key
+# commented out so catalog espeak-data installation can seed voice_data_path =
+# <engine-data root> (the parent) on first install; uncomment only to pin an
+# explicit parent directory.
+# voice_data_path = ""
+
+# classic espeak voice name loaded when a SPEAK request carries no voice.
+# VERIFIED on Debian 13 (libespeak 1.48.15): the classic catalogue names the
+# English voice "default" and the Russian voice "russian" (NOT "en"/"Russian" as
+# espeak-ng does). espeak_SetVoiceByName accepts those internal names. Query the
+# plugin's ListVoices (or `espeak --voices`) for the exact names; the plugin's
+# Voice.name is the value to use here. Empty keeps espeak's built-in default.
+default_voice = "default"
+
+# Fallback wire language (BCP-47) when a request omits both voice and language.
+default_language = "en"
+
+# classic espeak internal synth chunk size (ms) for espeak_Initialize.
+# 0 = espeak's own default. Smaller values can lower first-chunk latency at the
+# cost of more callback invocations.
+buflen_ms = 0
+
+# Inter-word gap in units of 10ms (espeakWORDGAP). 0 = default (no extra gap).
+word_gap = 0
+
+# Punctuation announcement: "none" (default) | "some" | "all".
+# Operator default used when the client has NOT issued SET PUNCTUATION; an
+# explicit SET PUNCTUATION (including "none") overrides it per request.
+punctuation = "none"
+
+# Capital-letter announcement (espeakCAPITALS):
+#   0 = none (default), 1 = sound a click, 2 = spell ("CAPITAL a"),
+#   >2 = raise pitch by that amount on capitals.
+# Operator default used when the client has NOT issued SET CAP_LET_RECOGN; an
+# explicit SET CAP_LET_RECOGN overrides it per request.
+capitals = 0
+
+# espeakCAPITALS value used for SET CAP_LET_RECOGN none (pitch-rise Hz;
+# default 800; 1/2 coerce to 0).
+# capital_pitch_rise = 800
+
+# Native espeakRANGE baseline (0..100, default 50) for SSIP PITCH_RANGE wire 0
+# (-100 -> 0, 0 -> baseline, +100 -> 100).
+# pitch_range_baseline = 50
+
+# Optional directory for SOUND_ICON clips (<dir>/<name>.wav or .ogg).
+# sound_icons_dir = "/usr/share/voicego/sound-icons"
+
+# Rate mapping bounds (wpm) for the SSIP wire rate (-100..100, 0 = normal),
+# matching speech-dispatcher's espeak module config
+# (EspeakMinRate/EspeakNormalRate/EspeakMaxRate in modules/espeak.conf):
+#   wire < 0:  rate_normal + (rate_normal - rate_min) * wire / 100
+#   wire >= 0: rate_normal + (rate_max - rate_normal) * wire / 100
+# Unset defaults: 80 / 175 / 450 (libespeak's built-in bounds).
+# For parity with a speech-dispatcher config that sets 375 / 500 / 1500:
+#   rate_min    = 375
+#   rate_normal = 500
+#   rate_max    = 1500
+# Bounds: 1..3000 wpm, rate_min <= rate_normal <= rate_max.
+# rate_min    = 80
+# rate_normal = 175
+# rate_max    = 450

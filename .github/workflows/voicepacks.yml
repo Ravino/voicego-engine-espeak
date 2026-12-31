@@ -1,0 +1,171 @@
+name: Voice packs
+
+on:
+  schedule:
+    - cron: "43 4 * * 2"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and verify the pinned candidate without publishing"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voicepacks-publish
+  cancel-in-progress: false
+
+jobs:
+  voicepacks:
+    name: scan and publish voicepacks snapshot
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Scan pinned dormant upstream
+        id: scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          python3 -I tools/voicepacks.py scan > build/scan.json
+          cat build/scan.json
+          CHANGED="$(python3 -I -c 'import json; print("true" if json.load(open("build/scan.json"))["changed"] else "false")')"
+          TAG="$(python3 -I -c 'import json; print(json.load(open("upstream-data.lock.json"))["release_tag"])')"
+          VERSION="$(python3 -I -c 'import json; print(json.load(open("upstream-data.lock.json"))["active_asset_version"])')"
+          DRY_RUN="false"
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then DRY_RUN="true"; fi
+          echo "changed=${CHANGED}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "dry_run=${DRY_RUN}" >> "$GITHUB_OUTPUT"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify existing immutable release
+        id: existing
+        if: steps.scan.outputs.exists == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.scan.outputs.tag }}"
+          VERSION="${{ steps.scan.outputs.version }}"
+          if [ "${{ steps.scan.outputs.changed }}" = "true" ]; then
+            echo "::error::pinned source changed while $TAG already exists; publish a reviewed new voicepacks-vN tag instead"
+            exit 1
+          fi
+          rm -rf build/remote-release
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir build/remote-release
+          python3 -I tools/voicepacks.py verify \
+            --release-dir build/remote-release \
+            --asset-version "$VERSION" \
+            --rebuild-input upstream/espeak
+          echo "mode=verified" >> "$GITHUB_OUTPUT"
+          {
+            echo "### voicepacks scan"
+            echo ""
+            echo "- Release: \`$TAG\` (asset version \`$VERSION\`)"
+            echo "- Result: existing immutable release verified; no changes; nothing published"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build pinned Debian 11 builder image
+        if: steps.scan.outputs.exists == 'false'
+        run: |
+          set -euo pipefail
+          docker build \
+            -f contrib/Dockerfile.builder-debian11 \
+            --build-arg BASE_DIGEST=sha256:70509c95d1857a3704c0a5d92ee2e0adac95f612a9386889d70760bfd7c1ebba \
+            --build-arg TARGETARCH=amd64 \
+            -t voicego-engine-espeak-builder:voicepacks .
+
+      - name: Build and verify candidate snapshot
+        id: candidate
+        if: steps.scan.outputs.exists == 'false'
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.scan.outputs.tag }}"
+          VERSION="${{ steps.scan.outputs.version }}"
+          if [ "${{ steps.scan.outputs.changed }}" = "true" ]; then
+            echo "::error::vendored source differs from the committed lock; commit a reviewed lock/allowlist update first"
+            exit 1
+          fi
+          mkdir -p tmp
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --mount type=bind,src="$PWD",dst=/work \
+            -w /work \
+            -e TMPDIR=/work/tmp \
+            voicego-engine-espeak-builder:voicepacks \
+            ./scripts/voicepacks_candidate.sh "$TAG" "$VERSION" build/voicepacks-release
+          if [ "${{ steps.scan.outputs.dry_run }}" = "true" ]; then
+            echo "mode=dryrun" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=publish" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "### voicepacks candidate"
+            echo ""
+            echo "- Release: \`$TAG\` (asset version \`$VERSION\`)"
+            echo "- Candidate built twice in the pinned Debian 11 container and verified"
+            if [ "${{ steps.scan.outputs.dry_run }}" = "true" ]; then
+              echo "- Dry run: not published"
+            else
+              echo "- Publishing immutable snapshot"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish immutable voicepacks release
+        if: steps.candidate.outputs.mode == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.scan.outputs.tag }}"
+          VERSION="${{ steps.scan.outputs.version }}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::release $TAG already exists; refusing to modify an immutable release"
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/voicepacks-notes.md" <<NOTES
+          Immutable classic eSpeak voicepack snapshot ${TAG} (asset version ${VERSION}).
+
+          - \`espeak-data-${VERSION}.tar.gz\` — classic eSpeak data built
+            deterministically from Debian snapshot 1.48.15+dfsg-4; SHA-256
+            \`08b56656b6ea1b39baca3ce74a32c2cc6e3a690a7349a6f62aa1524e2498c2bb\`.
+          - Sidecars: \`.sha256\`, catalog manifest, per-asset manifest, combined
+            \`voicepacks-manifest.json\`, \`SHA256SUMS\`.
+
+          This tag and its assets are immutable; new data versions use a new
+          \`voicepacks-vN\` snapshot tag.
+          NOTES
+          gh release create "$TAG" build/voicepacks-release/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --latest=false \
+            --title "eSpeak voicepacks ${TAG}" \
+            --notes-file "$RUNNER_TEMP/voicepacks-notes.md"
+
+      - name: Dispatch voicego notification (optional)
+        if: steps.candidate.outputs.mode == 'publish'
+        env:
+          DISPATCH_TOKEN: ${{ secrets.VOICEGO_DISPATCH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DISPATCH_TOKEN}" ]; then
+            echo "VOICEGO_DISPATCH_TOKEN not configured; polling/release watch remains authoritative"
+            exit 0
+          fi
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${DISPATCH_TOKEN}" \
+            "https://api.github.com/repos/Ravino/voicego/dispatches" \
+            -d "{\"event_type\":\"voicepack-release\",\"client_payload\":{\"repo\":\"${GITHUB_REPOSITORY}\",\"tag\":\"${{ steps.scan.outputs.tag }}\",\"version\":\"${{ steps.scan.outputs.version }}\"}}"

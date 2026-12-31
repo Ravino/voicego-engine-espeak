@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "base_image": "debian:11-slim",
+  "arch": {
+    "amd64": "sha256:70509c95d1857a3704c0a5d92ee2e0adac95f612a9386889d70760bfd7c1ebba",
+    "arm64": "sha256:29e60bc6b8355ce47307cecadb843f25c9a1ee332ed8458039cc435262677bdc"
+  }
+}

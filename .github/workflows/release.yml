@@ -1,0 +1,157 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            digest: sha256:70509c95d1857a3704c0a5d92ee2e0adac95f612a9386889d70760bfd7c1ebba
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            digest: sha256:29e60bc6b8355ce47307cecadb843f25c9a1ee332ed8458039cc435262677bdc
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate tag matches VERSION
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          if [ "${GITHUB_REF_NAME}" != "v${VERSION}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match v${VERSION}"
+            exit 1
+          fi
+
+      - name: Build pinned Debian 11 builder image
+        run: |
+          set -euo pipefail
+          docker build \
+            -f contrib/Dockerfile.builder-debian11 \
+            --build-arg BASE_DIGEST="${{ matrix.digest }}" \
+            --build-arg TARGETARCH="${{ matrix.arch }}" \
+            -t voicego-engine-espeak-builder:release .
+
+      - name: Run full gate in Debian 11 container
+        run: |
+          set -euo pipefail
+          mkdir -p tmp
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --mount type=bind,src="$PWD",dst=/work \
+            -w /work \
+            -e TMPDIR=/work/tmp \
+            -e JOBS=6 \
+            voicego-engine-espeak-builder:release ./scripts/gate.sh
+
+      - name: Package release bundle
+        run: |
+          set -euo pipefail
+          mkdir -p tmp release-assets
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --mount type=bind,src="$PWD",dst=/work \
+            -w /work \
+            -e TMPDIR=/work/tmp \
+            voicego-engine-espeak-builder:release \
+            ./scripts/package_release.sh "$VERSION" "linux-${{ matrix.arch }}" "${GITHUB_REF_NAME}" release-assets
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          for f in \
+            "espeak-tts-${VERSION}-linux-${{ matrix.arch }}.tar.gz" \
+            "espeak-tts-${VERSION}-linux-${{ matrix.arch }}.tar.gz.sha256" \
+            "espeak-tts-${VERSION}-linux-${{ matrix.arch }}.manifest.json"; do
+            cmp "release-assets/$f" "build/dry-run-assets/$f"
+          done
+          (cd release-assets && sha256sum -c *.sha256)
+
+      - name: Upload release assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: espeak-release-linux-${{ matrix.arch }}
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: publish GitHub release
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download built assets
+        uses: actions/download-artifact@v4
+        with:
+          pattern: espeak-release-linux-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Verify release asset set
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          cd release-assets
+          test "$(ls -1 | wc -l)" -eq 6
+          sha256sum -c *.sha256
+          python3 -I - "$VERSION" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          version = sys.argv[1]
+          for arch in ("amd64", "arm64"):
+              name = f"espeak-tts-{version}-linux-{arch}.tar.gz"
+              archive = Path(name)
+              manifest = json.loads(Path(f"espeak-tts-{version}-linux-{arch}.manifest.json").read_text())
+              assert manifest["archive"] == name, manifest
+              assert manifest["version"] == version, manifest
+              assert manifest["platform"] == f"linux-{arch}", manifest
+              assert manifest["archive_sha256"] == hashlib.sha256(archive.read_bytes()).hexdigest()
+              assert manifest["files"]["include/espeak_tts.h"] == "96f07f4d7640d4f08fbcfeb6995cb36ff053996869a80ca7a1bdac5a76df1bda"
+          PY
+          sha256sum espeak-tts-*
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::release $TAG already exists; refusing to modify an immutable release"
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/release-notes.md" <<NOTES
+          classic eSpeak 1.48.15 (Debian snapshot 1.48.15+dfsg-4) external engine
+          release ${TAG}, built in the pinned Debian 11 (glibc 2.31) container for
+          linux-amd64 and linux-arm64.
+
+          Assets:
+          - \`espeak-tts-${VERSION}-linux-amd64.tar.gz\` (+ \`.sha256\`, \`.manifest.json\`)
+          - \`espeak-tts-${VERSION}-linux-arm64.tar.gz\` (+ \`.sha256\`, \`.manifest.json\`)
+
+          Each bundle contains \`libespeak_tts.a\`, optional \`libespeak_tts.so\`,
+          \`include/espeak_tts.h\`, the \`espeak-tts\` CLI, docs, licenses, config
+          example, and the vendored classic eSpeak source tree (GPL source offer).
+          Classic eSpeak data is published separately as immutable release
+          \`voicepacks-v1\` (\`espeak-data-1.0.1.tar.gz\`).
+
+          License: GPL-3.0-or-later (Sonic LGPL-2.1-or-later).
+          NOTES
+          gh release create "$TAG" release-assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "voicego-engine-espeak ${TAG}" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"

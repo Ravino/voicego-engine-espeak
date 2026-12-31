@@ -1,0 +1,41 @@
+{
+  "active_asset_version": "1.0.1",
+  "assets": [
+    {
+      "archive": "espeak-data-1.0.1.tar.gz",
+      "id": "espeak-data",
+      "sha256": "08b56656b6ea1b39baca3ce74a32c2cc6e3a690a7349a6f62aa1524e2498c2bb",
+      "size": 1158638
+    }
+  ],
+  "engine": "espeak",
+  "release_tag": "voicepacks-v1",
+  "schema_version": 1,
+  "source": {
+    "inputs": [
+      {
+        "id": "espeak-orig",
+        "sha256": "27b2b012b955e9fcb3edd3b3127ec0f0564a0a62cff64446a52d2c572c59be67",
+        "size": 2557681,
+        "target": "source",
+        "url": "https://snapshot.debian.org/archive/debian/20201230T203527Z/pool/main/e/espeak/espeak_1.48.15%2Bdfsg.orig.tar.gz"
+      },
+      {
+        "id": "espeak-debian",
+        "sha256": "c7ea2c593ee005eb0da6aa94c63354accaf3fd23275b8e7d5256e6dcf0eac706",
+        "size": 41408,
+        "target": "source/debian",
+        "url": "https://snapshot.debian.org/archive/debian/20251206T203255Z/pool/main/e/espeak/espeak_1.48.15%2Bdfsg-4.debian.tar.xz"
+      }
+    ],
+    "source_input_sha256": "465850c04372b8bee956d933b321ba2d56779defed44d705e56ffb6327e6e551",
+    "source_revision": "1.48.15+dfsg-4",
+    "source_url": "https://snapshot.debian.org/package/espeak/1.48.15+dfsg-4/",
+    "upstream": "debian/espeak",
+    "vendored_tree": "upstream/espeak"
+  },
+  "source_revision": "1.48.15+dfsg-4",
+  "source_url": "https://snapshot.debian.org/package/espeak/1.48.15+dfsg-4/",
+  "upstream": "Debian snapshot espeak 1.48.15+dfsg-4 (dormant upstream; rebuild only after a reviewed pin update)",
+  "watched": "debian"
+}

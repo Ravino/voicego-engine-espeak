@@ -1,0 +1,123 @@
+[
+  {
+    "name": "en_default",
+    "text": "the quick brown fox jumps over the lazy dog",
+    "voice": "default"
+  },
+  {
+    "name": "en_params",
+    "text": "the quick brown fox jumps over the lazy dog",
+    "voice": "default",
+    "rate": 50,
+    "pitch": -25,
+    "volume": 20,
+    "pitch_range": 30
+  },
+  {
+    "name": "en_params_min",
+    "text": "parameter test",
+    "voice": "default",
+    "rate": -100,
+    "pitch": -100,
+    "volume": -100,
+    "pitch_range": -100
+  },
+  {
+    "name": "en_params_max",
+    "text": "parameter test",
+    "voice": "default",
+    "rate": 100,
+    "pitch": 100,
+    "volume": 100,
+    "pitch_range": 100
+  },
+  {
+    "name": "ru_default",
+    "text": "Привет, мир!",
+    "voice": "russian",
+    "language": "ru"
+  },
+  {
+    "name": "ru_variant",
+    "text": "Привет, мир!",
+    "voice": "f3",
+    "language": "ru"
+  },
+  {
+    "name": "en_us_voice_type",
+    "text": "voice type test",
+    "language": "en-US",
+    "voice_type": "female2"
+  },
+  {
+    "name": "en_us_voice_type_fallback",
+    "text": "fallback voice",
+    "language": "en-US",
+    "voice_type": "bogus"
+  },
+  {
+    "name": "ssml_mark",
+    "text": "hello <mark name=\"m1\"/> world <mark name=\"m2\"/> end",
+    "voice": "default",
+    "ssml": true
+  },
+  {
+    "name": "punctuation_all",
+    "text": "Hello, world! How are you?",
+    "voice": "default",
+    "punctuation": "all"
+  },
+  {
+    "name": "capitals_icon",
+    "text": "NASA and FBI",
+    "voice": "default",
+    "cap_let_recogn": "icon"
+  },
+  {
+    "name": "capitals_spell",
+    "text": "NASA",
+    "voice": "default",
+    "cap_let_recogn": "spell"
+  },
+  {
+    "name": "capitals_none",
+    "text": "NASA",
+    "voice": "default",
+    "cap_let_recogn": "none"
+  },
+  {
+    "name": "spelling",
+    "text": "abc xyz",
+    "voice": "default",
+    "spelling": true
+  },
+  {
+    "name": "kind_char",
+    "text": "A",
+    "voice": "default",
+    "kind": "CHAR"
+  },
+  {
+    "name": "kind_key_space",
+    "text": " ",
+    "voice": "default",
+    "kind": "KEY"
+  },
+  {
+    "name": "kind_sound_icon_missing",
+    "text": "ding",
+    "voice": "default",
+    "kind": "SOUND_ICON"
+  },
+  {
+    "name": "special_chars",
+    "text": "5 < 10 & \"true\"",
+    "voice": "default"
+  },
+  {
+    "name": "ru_variant_catalog",
+    "text": "Привет, мир!",
+    "voice": "female3",
+    "language": "ru"
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "assets": [
+    {
+      "archive": "espeak-data-1.0.1.tar.gz",
+      "asset_id": "espeak-data",
+      "asset_version": "1.0.1",
+      "build_recipe": "espeak-classic-data-build-v1",
+      "bytes": 2144631,
+      "files": 275,
+      "format": "tar.gz",
+      "id": "espeak-data",
+      "install_path": "espeak-data",
+      "kind": "data",
+      "layout": "espeak_data",
+      "license": "GPL-3.0-or-later",
+      "license_class": "free",
+      "license_url": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "notes": "Classic eSpeak 1.48.15 data (phondata, phonindex, phontab, phondata-manifest, intonations, *_dict, voices/); archive root is the espeak-data payload; install path espeak-data; runtime voice_data_path is the parent directory.",
+      "recommended": true,
+      "sha256": "08b56656b6ea1b39baca3ce74a32c2cc6e3a690a7349a6f62aa1524e2498c2bb",
+      "size": 1158638,
+      "source_revision": "1.48.15+dfsg-4",
+      "source_url": "https://snapshot.debian.org/package/espeak/1.48.15+dfsg-4/"
+    }
+  ],
+  "engine": "espeak",
+  "schema_version": 1
+}

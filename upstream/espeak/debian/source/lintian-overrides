@@ -1,0 +1,7 @@
+# These really are source
+source-is-missing [docs/add_language.html]
+source-is-missing [docs/analyse.html]
+source-is-missing [docs/commands.html]
+source-is-missing [docs/editor.html]
+source-is-missing [docs/languages.html]
+source-is-missing [docs/phontab.html]

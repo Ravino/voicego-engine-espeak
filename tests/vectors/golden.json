@@ -1,0 +1,119 @@
+[
+  {
+    "bytes": 109838,
+    "marks": [],
+    "name": "en_default",
+    "sha256": "2b0ece5a5e630be00d254910f77bb5f48e7ac631c9060c47a0abdda8cda58545"
+  },
+  {
+    "bytes": 64922,
+    "marks": [],
+    "name": "en_params",
+    "sha256": "473d1f09c6c71186ce597759e840f6b48e95030f20f13afbfb7b056cab979068"
+  },
+  {
+    "bytes": 75658,
+    "marks": [],
+    "name": "en_params_min",
+    "sha256": "23ee62c10a9a57099768ef43977e52dfa45e23695fce6db1023b5330abec45ec"
+  },
+  {
+    "bytes": 18118,
+    "marks": [],
+    "name": "en_params_max",
+    "sha256": "bc7d794bc7163cbee988268f39aad2c88660a70d132c3393bc0f5520603f5844"
+  },
+  {
+    "bytes": 52668,
+    "marks": [],
+    "name": "ru_default",
+    "sha256": "94c856fd53ab75d81d85521cce4b38f9c620098999e7ac349df0a3393953c6e0"
+  },
+  {
+    "bytes": 94792,
+    "marks": [],
+    "name": "ru_variant",
+    "sha256": "4f05c8451f0a70e01d12151a8bd5b746975736e0ecf019024d481fa5dc6845a7"
+  },
+  {
+    "bytes": 50968,
+    "marks": [],
+    "name": "en_us_voice_type",
+    "sha256": "53735fec9152c99a5c753e0b5c7bd3d7ef73ca225e858971a5f5b8ede7f6e4ab"
+  },
+  {
+    "bytes": 42436,
+    "marks": [],
+    "name": "en_us_voice_type_fallback",
+    "sha256": "c49bd127c06842e261c3be29254b0548a08ac8616729e4d6f3f95bc3d622046c"
+  },
+  {
+    "bytes": 43418,
+    "marks": [
+      "m1",
+      "m2"
+    ],
+    "name": "ssml_mark",
+    "sha256": "f09587da2ac04f524382d99f47e548ea9d6f6042e602043791e337239d9d3e11"
+  },
+  {
+    "bytes": 175220,
+    "marks": [],
+    "name": "punctuation_all",
+    "sha256": "ef2d228ee22e041acfa87e9b2c2173f5d9cac751a7bdfe722dad1990d1f2e504"
+  },
+  {
+    "bytes": 52530,
+    "marks": [],
+    "name": "capitals_icon",
+    "sha256": "657f1b7b80c02e2a66c882049772867632b8e30fbf6f0dde39192924d3b46975"
+  },
+  {
+    "bytes": 35124,
+    "marks": [],
+    "name": "capitals_spell",
+    "sha256": "eaa4cb50c33625d20bcde6d13782d8a1ccb1a796af5bb70f8d59d573c36d7f0b"
+  },
+  {
+    "bytes": 18716,
+    "marks": [],
+    "name": "capitals_none",
+    "sha256": "29e7b8713105816b11f341bfcd26af2f6e9e5e883c15df748c804769275a2bbd"
+  },
+  {
+    "bytes": 99700,
+    "marks": [],
+    "name": "spelling",
+    "sha256": "976ba969cbc2f6be7349f3fdabdccc4462fd6ab6481aed79a1a1f736535bc367"
+  },
+  {
+    "bytes": 32260,
+    "marks": [],
+    "name": "kind_char",
+    "sha256": "4ff31a3532ceb148fa1ee28c92d4901633cfad347ae0475689a0da79ee80d405"
+  },
+  {
+    "bytes": 19710,
+    "marks": [],
+    "name": "kind_key_space",
+    "sha256": "f2cfd9edf02a912c2905f546f04215405b1b29fa89d683056baac6dfbbada3d9"
+  },
+  {
+    "bytes": 14258,
+    "marks": [],
+    "name": "kind_sound_icon_missing",
+    "sha256": "a85a1598752100c0f4f189ccd3aaf80288cb00c21677ba1afc9045ca65c542e9"
+  },
+  {
+    "bytes": 62276,
+    "marks": [],
+    "name": "special_chars",
+    "sha256": "b128e562ad60b5f633cf6a25d180f5b72005e7969be79f9580a336fc49894855"
+  },
+  {
+    "bytes": 52660,
+    "marks": [],
+    "name": "ru_variant_catalog",
+    "sha256": "972ebfb047436ad96fda52ef89c528215d984946c8bf46a694849dcf733d700f"
+  }
+]

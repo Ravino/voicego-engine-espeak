@@ -1,0 +1,35 @@
+voicego-engine-espeak licensing notice
+======================================
+
+Copyright (C) 2027 voicego-engine-espeak contributors.
+
+SPDX-License-Identifier: GPL-3.0-or-later
+
+This repository combines the following components:
+
+1. voicego-engine-espeak clean-room wrapper, C ABI, CLI, build tooling and
+   release packaging:
+   Licensed under GNU General Public License version 3 or later
+   (GPL-3.0-or-later). Full text: licenses/eSpeak-GPL-3.0.txt and LICENSE
+   (GPL-3.0).
+
+2. Classic eSpeak 1.48.15+dfsg-4 (upstream source, Debian patch series,
+   compiled libespeak objects, espeak-data and dictionaries):
+   Copyright Jonathan Duddington and contributors; Debian packaging by
+   Luke Yelavich and Debian contributors.
+   Licensed under GNU General Public License version 3 or later
+   (GPL-3.0-or-later), with component exceptions documented in
+   upstream/espeak/debian/copyright and licenses/eSpeak-debian-copyright.txt
+   (including portaudio zlib-style notice, public-domain phoneme data, and
+   Sonic LGPL-2.1-or-later).
+
+3. Sonic library (src/sonic.cpp, src/sonic.h in upstream/espeak, compiled
+   into libespeak):
+   Licensed under GNU Lesser General Public License version 2.1 or later
+   (LGPL-2.1-or-later). Full text: licenses/LGPL-2.1.txt.
+
+The combined static library libespeak_tts.a, shared library
+libespeak_tts.so, espeak-tts executable, and engine release archives are
+distributed under GPL-3.0-or-later. Source for the corresponding classic
+eSpeak version and Debian patch series is included under upstream/espeak in
+each engine release archive.
