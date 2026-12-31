@@ -30,10 +30,16 @@ Data release assets (`voicepacks-v1`):
 - `voicepacks-manifest.json`
 - `SHA256SUMS`
 
-The archive digests/sizes for both engine platforms are recorded in the
-release `.sha256`/`.manifest.json` files and in the lock entries below; the
-values are filled in by the v0.1.0/release verification and main-repo pin
-commit.
+Verified v0.1.0 release artifact digests/sizes (tag commit
+`9c85bc76e5414b1f76923fab8b3f4e2c7cae5b15`):
+
+| Platform | Archive | SHA-256 | Size (bytes) |
+|---|---|---|---:|
+| amd64 | `espeak-tts-0.1.0-linux-amd64.tar.gz` | `96f9e75cd88934bcef04ff99bbabf7e4b2a297abb4f0fff5a4b900a288765fb2` | 3870106 |
+| arm64 | `espeak-tts-0.1.0-linux-arm64.tar.gz` | `06aa9caf763fb7976f83df8967c81bb66865668931e3d7d7d818098cc4bc1503` | 3869833 |
+
+The data release `voicepacks-v1` was published from the same commit (release
+target `9c85bc76e5414b1f76923fab8b3f4e2c7cae5b15`).
 
 ## 2. Engine contract (`ENGINE_CONTRACTS["espeak"]`)
 
@@ -72,7 +78,7 @@ extracted or linked.
   "artifact_source": "upstream",
   "asset_watch": "all",
   "build_recipe_id": "espeak-engine-release-v1",
-  "commit": "<commit SHA of tag v0.1.0>",
+  "commit": "9c85bc76e5414b1f76923fab8b3f4e2c7cae5b15",
   "engine": {
     "c_abi": {"major": 1, "minor": 0},
     "header_sha256": "96f07f4d7640d4f08fbcfeb6995cb36ff053996869a80ca7a1bdac5a76df1bda",
@@ -86,16 +92,16 @@ extracted or linked.
       "arch": "amd64",
       "archive": "espeak-tts-0.1.0-linux-amd64.tar.gz",
       "id": "espeak-engine-amd64",
-      "sha256": "<v0.1.0 amd64 archive sha256>",
-      "size": <v0.1.0 amd64 archive size>,
+      "sha256": "96f9e75cd88934bcef04ff99bbabf7e4b2a297abb4f0fff5a4b900a288765fb2",
+      "size": 3870106,
       "url": "https://github.com/Ravino/voicego-engine-espeak/releases/download/v0.1.0/espeak-tts-0.1.0-linux-amd64.tar.gz"
     },
     {
       "arch": "arm64",
       "archive": "espeak-tts-0.1.0-linux-arm64.tar.gz",
       "id": "espeak-engine-arm64",
-      "sha256": "<v0.1.0 arm64 archive sha256>",
-      "size": <v0.1.0 arm64 archive size>,
+      "sha256": "06aa9caf763fb7976f83df8967c81bb66865668931e3d7d7d818098cc4bc1503",
+      "size": 3869833,
       "url": "https://github.com/Ravino/voicego-engine-espeak/releases/download/v0.1.0/espeak-tts-0.1.0-linux-arm64.tar.gz"
     }
   ],

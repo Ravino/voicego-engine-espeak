@@ -157,7 +157,8 @@ binaries and data archives are reproducible.
 
 The full template lives in `docs/INTEGRATION.md`.
 
-- Release: `Ravino/voicego-engine-espeak`, tag `v0.1.0`, commit/tag immutable.
+- Release: `Ravino/voicego-engine-espeak`, tag `v0.1.0` (annotated; commit
+  `9c85bc76e5414b1f76923fab8b3f4e2c7cae5b15`), immutable.
 - Engine lock id `espeak-engine`; plugin version `1.1.0`; C ABI name
   `espeak_tts`; header `include/espeak_tts.h` (sha256 `96f07f4d…`); staticlib
   root member `libespeak_tts.a`; normalized layout `lib/libespeak_tts.a`,
